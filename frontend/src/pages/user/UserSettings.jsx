@@ -1,766 +1,814 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Box,
+  Container,
+  Typography,
+  Paper,
+  Grid,
+  Card,
+  CardContent,
+  Switch,
+  FormControlLabel,
+  Select,
+  MenuItem,
+  Button,
+  Divider,
+  Radio,
+  RadioGroup,
+  Slider,
+  Avatar,
+  Chip,
+  IconButton,
+} from "@mui/material";
+import {
+  Settings as SettingsIcon,
+  Palette as PaletteIcon,
+  Notifications as NotificationsIcon,
+  Save as SaveIcon,
+  RestartAlt as ResetIcon,
+  Language as LanguageIcon,
+  FormatSize as FormatSizeIcon,
+  DarkMode as DarkModeIcon,
+  BrightnessMedium as BrightnessMediumIcon,
+  Email as EmailIcon,
+  VolumeUp as VolumeUpIcon,
+  Security as SecurityIcon,
+  AccountCircle as AccountCircleIcon,
+  Download as DownloadIcon,
+  Delete as DeleteIcon,
+} from "@mui/icons-material";
+import { styled } from "@mui/material/styles";
+
+// Styled Components
+const SettingsContainer = styled(Container)(({ theme }) => ({
+  padding: theme.spacing(4),
+  minHeight: "100vh",
+  backgroundColor: "#f8fafc",
+  fontFamily: '"Poppins", sans-serif !important',
+}));
+
+const SidebarCard = styled(Card)(({ theme }) => ({
+  borderRadius: 16,
+  boxShadow: "0 4px 20px rgba(0,0,0,0.05)",
+  border: "1px solid rgba(226, 232, 240, 0.8)",
+  backgroundColor: "white",
+  height: "100%",
+  position: "sticky",
+  top: 24,
+}));
+
+const ContentCard = styled(Card)(({ theme }) => ({
+  borderRadius: 16,
+  boxShadow: "0 4px 20px rgba(0,0,0,0.05)",
+  border: "1px solid rgba(226, 232, 240, 0.8)",
+  backgroundColor: "white",
+  minHeight: "80vh",
+}));
+
+const SettingItem = styled(Paper)(({ theme }) => ({
+  padding: theme.spacing(3),
+  borderRadius: 12,
+  marginBottom: theme.spacing(2),
+  border: "1px solid #e2e8f0",
+  backgroundColor: "#f8fafc",
+  transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+  "&:hover": {
+    backgroundColor: "white",
+    transform: "translateY(-2px)",
+    boxShadow: "0 8px 25px rgba(0, 0, 0, 0.08)",
+    borderColor: "#cbd5e0",
+  },
+}));
+
+const StyledSwitch = styled(Switch)(({ theme }) => ({
+  "& .MuiSwitch-switchBase.Mui-checked": {
+    color: "#3b82f6",
+    "&:hover": {
+      backgroundColor: "rgba(59, 130, 246, 0.08)",
+    },
+  },
+  "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
+    backgroundColor: "#3b82f6",
+  },
+}));
+
+const SectionTitle = styled(Typography)(({ theme }) => ({
+  fontWeight: 600,
+  color: "#1e293b",
+  marginBottom: theme.spacing(3),
+  fontSize: "1.5rem",
+  display: "flex",
+  alignItems: "center",
+  gap: theme.spacing(1),
+}));
+
+const SettingLabel = styled(Typography)(({ theme }) => ({
+  fontWeight: 600,
+  color: "#334155",
+  fontSize: "1rem",
+  marginBottom: theme.spacing(0.5),
+}));
+
+const SettingDescription = styled(Typography)(({ theme }) => ({
+  color: "#64748b",
+  fontSize: "0.875rem",
+  lineHeight: 1.5,
+}));
+
+const ColorOption = styled(Box)(({ color, selected }) => ({
+  width: 40,
+  height: 40,
+  borderRadius: 8,
+  backgroundColor: color,
+  cursor: "pointer",
+  transition: "all 0.3s ease",
+  border: selected ? "3px solid #3b82f6" : "3px solid transparent",
+  boxShadow: selected ? "0 4px 12px rgba(59, 130, 246, 0.3)" : "none",
+  "&:hover": {
+    transform: "scale(1.1)",
+  },
+}));
+
+const StyledButton = styled(Button)(({ theme, variant }) => ({
+  borderRadius: 12,
+  padding: theme.spacing(1.5, 3),
+  textTransform: "none",
+  fontWeight: 600,
+  fontSize: "0.875rem",
+  fontFamily: '"Poppins", sans-serif',
+  ...(variant === "contained" && {
+    background: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
+    boxShadow: "0 4px 15px rgba(59, 130, 246, 0.3)",
+    "&:hover": {
+      background: "linear-gradient(135deg, #2563eb 0%, #1e40af 100%)",
+      boxShadow: "0 6px 20px rgba(59, 130, 246, 0.4)",
+    },
+  }),
+  ...(variant === "outlined" && {
+    borderColor: "#ef4444",
+    color: "#ef4444",
+    "&:hover": {
+      backgroundColor: "rgba(239, 68, 68, 0.08)",
+      borderColor: "#dc2626",
+    },
+  }),
+}));
 
 const SettingsPage = () => {
   const [settings, setSettings] = useState({
-    theme: 'dark',
+    theme: "dark",
     notifications: true,
     emailUpdates: false,
     autoSave: true,
-    language: 'english',
-    fontSize: 'medium',
-    privacy: 'friends',
+    language: "english",
+    fontSize: "medium",
+    privacy: "friends",
     twoFactor: false,
     soundEffects: true,
     reduceMotion: false,
-    highContrast: false
+    highContrast: false,
   });
 
-  const [activeSection, setActiveSection] = useState('general');
-  const [saveStatus] = useState('');
+  const [activeSection, setActiveSection] = useState("general");
+  const [saveStatus, setSaveStatus] = useState("");
 
   const handleSettingChange = (key, value) => {
-    setSettings(prev => ({
+    setSettings((prev) => ({
       ...prev,
-      [key]: value
+      [key]: value,
     }));
   };
 
-  // Inline CSS as a string to be injected
-  const cssStyles = `
-    @keyframes slideInLeft {
-      from {
-        opacity: 0;
-        transform: translateX(-30px);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0);
-      }
-    }
-    
-    @keyframes slideInRight {
-      from {
-        opacity: 0;
-        transform: translateX(30px);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0);
-      }
-    }
-    
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    
-    @keyframes pulse {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-      100% { transform: scale(1); }
-    }
-    
-    .settings-container {
-      display: flex;
-      min-height: 100vh;
-      background: #f8fafc;
-      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      color: #1a202c;
-      padding: 1px;
-    }
-    
-    .settings-sidebar {
-      width: 280px;
-      background: #ffffff;
-      border-right: 1px solid #e2e8f0;
-      padding: 30px 20px;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
-      animation: slideInLeft 0.4s ease-out;
-      position: fixed;
-      height: 100vh;
-      z-index: 100;
-    }
-    
-    .sidebar-title {
-      font-size: 28px;
-      font-weight: 700;
-      margin-bottom: 40px;
-      color: #2d3748;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    
-    .sidebar-title::before {
-      content: '⚙️';
-      font-size: 24px;
-    }
-    
-    .sidebar-item {
-      padding: 16px 20px;
-      margin: 6px 0;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      display: flex;
-      align-items: center;
-      font-size: 15px;
-      font-weight: 500;
-      color: #4a5568;
-      border: 1px solid transparent;
-    }
-    
-    .sidebar-item:hover {
-      background: #f7fafc;
-      color: #2d3748;
-      transform: translateX(4px);
-      border-color: #e2e8f0;
-    }
-    
-    .sidebar-item.active {
-      background: linear-gradient(135deg, #667eea 0%, #667eea 100%);
-      color: white;
-      transform: translateX(8px);
-      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
-      border-color: transparent;
-    }
-    
-    .sidebar-icon {
-      margin-right: 12px;
-      font-size: 18px;
-      width: 20px;
-      text-align: center;
-    }
-    
-    .settings-content {
-      flex: 1;
-      background: #ffffff;
-      margin-left: 280px;
-      padding: 40px;
-      animation: slideInRight 0.4s ease-out 0.1s both;
-      min-height: 100vh;
-    }
-    
-    .section-title {
-      font-size: 32px;
-      font-weight: 700;
-      margin-bottom: 30px;
-      color: #2d3748;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    
-    .setting-group {
-      margin-bottom: 40px;
-      animation: fadeIn 0.5s ease-out;
-    }
-    
-    .setting-title {
-      font-size: 20px;
-      font-weight: 600;
-      margin-bottom: 20px;
-      color: #2d3748;
-      padding-bottom: 10px;
-      border-bottom: 2px solid #f1f5f9;
-    }
-    
-    .setting-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 20px;
-      background: #f8fafc;
-      border-radius: 12px;
-      margin-bottom: 16px;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      border: 1px solid #e2e8f0;
-      position: relative;
-      overflow: hidden;
-    }
-    
-    .setting-item::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0;
-      height: 100%;
-      width: 4px;
-      background: linear-gradient(135deg, #667eea 0%, #667eea 100%);
-      transform: scaleY(0);
-      transition: transform 0.3s ease;
-    }
-    
-    .setting-item:hover {
-      background: #ffffff;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-      border-color: #cbd5e0;
-    }
-    
-    .setting-item:hover::before {
-      transform: scaleY(1);
-    }
-    
-    .setting-info {
-      flex: 1;
-    }
-    
-    .setting-label {
-      display: block;
-      font-weight: 600;
-      color: #2d3748;
-      margin-bottom: 6px;
-      font-size: 16px;
-    }
-    
-    .setting-description {
-      margin: 0;
-      color: #718096;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-    
-    .toggle {
-      position: relative;
-      display: inline-block;
-      width: 60px;
-      height: 30px;
-    }
-    
-    .toggle input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-    
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: #cbd5e0;
-      transition: 0.4s;
-      border-radius: 34px;
-    }
-    
-    .slider::before {
-      position: absolute;
-      content: "";
-      height: 22px;
-      width: 22px;
-      left: 4px;
-      bottom: 4px;
-      background-color: white;
-      transition: 0.4s;
-      border-radius: 50%;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-    }
-    
-    input:checked + .slider {
-      background: linear-gradient(135deg, #667eea 0%, #667eea 100%);
-    }
-    
-    input:checked + .slider::before {
-      transform: translateX(30px);
-    }
-    
-    .select {
-      padding: 12px 16px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e0;
-      background: white;
-      font-size: 14px;
-      width: 200px;
-      transition: all 0.3s ease;
-      font-family: inherit;
-    }
-    
-    .select:focus {
-      outline: none;
-      border-color: #667eea;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-    }
-    
-    .button-group {
-      display: flex;
-      gap: 16px;
-      margin-top: 40px;
-      padding-top: 30px;
-      border-top: 1px solid #e2e8f0;
-    }
-    
-    .button {
-      padding: 14px 28px;
-      border-radius: 10px;
-      border: none;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: inherit;
-    }
-    
-    .save-button {
-      background: linear-gradient(135deg, #667eea 0%, #667eea 100%);
-      color: white;
-      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-    }
-    
-    .reset-button {
-      background: transparent;
-      border: 2px solid #e53e3e;
-      color: #e53e3e;
-    }
-    
-    .button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-    }
-    
-    .save-button:hover {
-      animation: pulse 0.6s ease;
-    }
-    
-    .status-message {
-      margin-top: 20px;
-      padding: 16px;
-      border-radius: 8px;
-      text-align: center;
-      font-weight: 500;
-      transition: all 0.3s ease;
-      animation: fadeIn 0.5s ease-out;
-      border: 1px solid;
-    }
-    
-    .status-success {
-      background-color: #f0fff4;
-      color: #2d7840;
-      border-color: #9ae6b4;
-    }
-    
-    .status-saving {
-      background-color: #ebf8ff;
-      color: #2c5aa0;
-      border-color: #90cdf4;
-    }
-    
-    .radio-group {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    
-    .radio-option {
-      display: flex;
-      align-items: center;
-      cursor: pointer;
-      padding: 12px 20px;
-      border-radius: 8px;
-      border: 2px solid #e2e8f0;
-      transition: all 0.3s ease;
-      background: white;
-    }
-    
-    .radio-option:hover {
-      border-color: #cbd5e0;
-      transform: translateY(-1px);
-    }
-    
-    .radio-option.selected {
-      border-color: #667eea;
-      background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
-      color: #667eea;
-      font-weight: 600;
-    }
-    
-    .radio-input {
-      margin-right: 10px;
-      accent-color: #667eea;
-    }
-    
-    .color-picker {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-    }
-    
-    .color-option {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      border: 3px solid transparent;
-    }
-    
-    .color-option:hover {
-      transform: scale(1.1);
-    }
-    
-    .color-option.selected {
-      border-color: #2d3748;
-      transform: scale(1.1);
-    }
-    
-    .slider-container {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      width: 250px;
-    }
-    
-    .range-slider {
-      flex: 1;
-      height: 6px;
-      border-radius: 3px;
-      background: #e2e8f0;
-      outline: none;
-      -webkit-appearance: none;
-    }
-    
-    .range-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #667eea;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-      transition: all 0.3s ease;
-    }
-    
-    .range-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.2);
-      background: #5a6fd8;
-    }
-    
-    .slider-value {
-      min-width: 60px;
-      text-align: center;
-      font-weight: 600;
-      color: #4a5568;
-      background: #f1f5f9;
-      padding: 4px 12px;
-      border-radius: 6px;
-    }
-    
-    @media (max-width: 768px) {
-      .settings-container {
-        flex-direction: column;
-      }
-      
-      .settings-sidebar {
-        position: static;
-        width: 100%;
-        height: auto;
-        border-right: none;
-        border-bottom: 1px solid #e2e8f0;
-      }
-      
-      .settings-content {
-        margin-left: 0;
-        padding: 30px 20px;
-      }
-      
-      .sidebar-item {
-        display: inline-flex;
-        margin: 4px;
-        padding: 12px 16px;
-      }
-      
-      .button-group {
-        flex-direction: column;
-      }
-    }
-  `;
+  const saveSettings = () => {
+    setSaveStatus("Saving changes...");
+    setTimeout(() => {
+      setSaveStatus("Settings saved successfully!");
+      setTimeout(() => setSaveStatus(""), 3000);
+    }, 1000);
+  };
 
-  // Render function
+  const resetSettings = () => {
+    setSettings({
+      theme: "dark",
+      notifications: true,
+      emailUpdates: false,
+      autoSave: true,
+      language: "english",
+      fontSize: "medium",
+      privacy: "friends",
+      twoFactor: false,
+      soundEffects: true,
+      reduceMotion: false,
+      highContrast: false,
+    });
+    setSaveStatus("Settings reset to default!");
+    setTimeout(() => setSaveStatus(""), 3000);
+  };
+
+  const sections = [
+    { id: "general", label: "General", icon: <SettingsIcon /> },
+    { id: "appearance", label: "Appearance", icon: <PaletteIcon /> },
+    {
+      id: "notifications",
+      label: "Notifications",
+      icon: <NotificationsIcon />,
+    },
+  ];
+
+  // Animation variants
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        duration: 0.5,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.4,
+      },
+    },
+  };
+
+  const sidebarVariants = {
+    hidden: { opacity: 0, x: -20 },
+    visible: {
+      opacity: 1,
+      x: 0,
+      transition: {
+        duration: 0.4,
+      },
+    },
+  };
+
   return (
-    <>
-      <style>{cssStyles}</style>
-      <div className="settings-container">
-        <div className="settings-sidebar">
-          <div className="sidebar-title">Settings</div>
-          {[
-            { id: 'general', label: 'General', icon: '⚙️' },
-            { id: 'appearance', label: 'Appearance', icon: '🎨' },
-            { id: 'notifications', label: 'Notifications', icon: '🔔' },
-            // { id: 'privacy', label: 'Privacy & Security', icon: '🔒' },
-            // { id: 'accessibility', label: 'Accessibility', icon: '👁️' },
-            // { id: 'account', label: 'Account', icon: '👤' }
-          ].map((section) => (
-            <div
-              key={section.id}
-              className={`sidebar-item ${activeSection === section.id ? 'active' : ''}`}
-              onClick={() => setActiveSection(section.id)}
-            >
-              <span className="sidebar-icon">{section.icon}</span>
-              {section.label}
-            </div>
-          ))}
-        </div>
+    <SettingsContainer maxWidth="lg">
+      <motion.div
+        initial="hidden"
+        animate="visible"
+        variants={containerVariants}
+      >
+        <Typography
+          variant="h4"
+          sx={{
+            fontWeight: 700,
+            color: "#1e293b",
+            mb: 4,
+            fontFamily: '"Poppins", sans-serif',
+            background: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+          }}
+        >
+          Settings
+        </Typography>
 
-        <div className="settings-content">
-          <div className="section-title">
-            {/* {activeSection === 'general' && '⚙️ General Settings'}
-                        {activeSection === 'appearance' && '🎨 Appearance'}
-                        {activeSection === 'notifications' && '🔔 Notifications'} */}
-            {/* {activeSection === 'privacy' && '🔒 Privacy & Security'}
-                        {activeSection === 'accessibility' && '👁️ Accessibility'}
-                        {activeSection === 'account' && '👤 Account Settings'} */}
-          </div>
+        <Grid container spacing={4}>
+          {/* Sidebar */}
+          <Grid item xs={12} md={3}>
+            <motion.div variants={sidebarVariants}>
+              <SidebarCard>
+                <CardContent sx={{ p: 3 }}>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 600,
+                      color: "#334155",
+                      mb: 3,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1,
+                    }}
+                  >
+                    <SettingsIcon /> Categories
+                  </Typography>
+                  <Box
+                    sx={{ display: "flex", flexDirection: "column", gap: 1 }}
+                  >
+                    {sections.map((section) => (
+                      <motion.div
+                        key={section.id}
+                        whileHover={{ x: 4 }}
+                        whileTap={{ scale: 0.98 }}
+                      >
+                        <Button
+                          fullWidth
+                          startIcon={section.icon}
+                          onClick={() => setActiveSection(section.id)}
+                          sx={{
+                            justifyContent: "flex-start",
+                            py: 1.5,
+                            borderRadius: 2,
+                            textTransform: "none",
+                            fontWeight:
+                              activeSection === section.id ? 600 : 500,
+                            fontSize: "0.875rem",
+                            backgroundColor:
+                              activeSection === section.id
+                                ? "rgba(59, 130, 246, 0.1)"
+                                : "transparent",
+                            color:
+                              activeSection === section.id
+                                ? "#3b82f6"
+                                : "#64748b",
+                            border:
+                              activeSection === section.id
+                                ? "1px solid rgba(59, 130, 246, 0.2)"
+                                : "1px solid transparent",
+                            "&:hover": {
+                              backgroundColor:
+                                activeSection === section.id
+                                  ? "rgba(59, 130, 246, 0.15)"
+                                  : "rgba(0, 0, 0, 0.04)",
+                            },
+                          }}
+                        >
+                          {section.label}
+                        </Button>
+                      </motion.div>
+                    ))}
+                  </Box>
+                </CardContent>
+              </SidebarCard>
+            </motion.div>
+          </Grid>
 
-          {activeSection === 'general' && (
-            <div className="setting-group">
-              <div className="setting-title">Application Preferences</div>
-              <div className="setting-item">
-                <div className="setting-info">
-                  <span className="setting-label">Auto Save</span>
-                  <span className="setting-description">Automatically save your work as you type</span>
-                </div>
-                <label className="toggle">
-                  <input
-                    type="checkbox"
-                    checked={settings.autoSave}
-                    onChange={(e) => handleSettingChange('autoSave', e.target.checked)}
-                  />
-                  <span className="slider"></span>
-                </label>
-              </div>
-              {/* <div className="setting-item">
-                                <div className="setting-info">
-                                    <span className="setting-label">Language</span>
-                                    <span className="setting-description">Choose your preferred language</span>
-                                </div>
-                                <select
-                                    className="select"
-                                    value={settings.language}
-                                    onChange={(e) => handleSettingChange('language', e.target.value)}
-                                >
-                                    <option value="english">English</option>
-                                    <option value="spanish">Spanish</option>
-                                    <option value="french">French</option>
-                                    <option value="german">German</option>
-                                    <option value="japanese">Japanese</option>
-                                </select>
-                            </div> */}
-              <div className="setting-item">
-                <div className="setting-info">
-                  <span className="setting-label">Font Size</span>
-                  <span className="setting-description">Adjust the text size throughout the application</span>
-                </div>
-                <div className="radio-group">
-                  {['small', 'medium', 'large'].map((size) => (
-                    <label
-                      key={size}
-                      className={`radio-option ${settings.fontSize === size ? 'selected' : ''}`}
-                    >
-                      <input
-                        type="radio"
-                        className="radio-input"
-                        name="fontSize"
-                        value={size}
-                        checked={settings.fontSize === size}
-                        onChange={(e) => handleSettingChange('fontSize', e.target.value)}
-                      />
-                      {size.charAt(0).toUpperCase() + size.slice(1)}
-                    </label>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
+          {/* Content Area */}
+          <Grid item xs={12} md={9}>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeSection}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.3 }}
+              >
+                <ContentCard>
+                  <CardContent sx={{ p: 4 }}>
+                    {activeSection === "general" && (
+                      <motion.div
+                        variants={containerVariants}
+                        initial="hidden"
+                        animate="visible"
+                      >
+                        <SectionTitle variant="h5">
+                          <SettingsIcon /> General Settings
+                        </SectionTitle>
 
-          {activeSection === 'appearance' && (
-            <div className="setting-group">
-              <div className="setting-title">Theme & Display</div>
-              <div className="setting-item">
-                <div className="setting-info">
-                  <span className="setting-label">Theme</span>
-                  <span className="setting-description">Choose your preferred theme style</span>
-                </div>
-                <div className="radio-group">
-                  {['light', 'dark', 'auto'].map((theme) => (
-                    <label
-                      key={theme}
-                      className={`radio-option ${settings.theme === theme ? 'selected' : ''}`}
-                    >
-                      <input
-                        type="radio"
-                        className="radio-input"
-                        name="theme"
-                        value={theme}
-                        checked={settings.theme === theme}
-                        onChange={(e) => handleSettingChange('theme', e.target.value)}
-                      />
-                      {theme.charAt(0).toUpperCase() + theme.slice(1)}
-                    </label>
-                  ))}
-                </div>
-              </div>
-              <div className="setting-item">
-                <div className="setting-info">
-                  <span className="setting-label">Accent Color</span>
-                  <span className="setting-description">Choose your primary color theme</span>
-                </div>
-                <div className="color-picker">
-                  {['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe', '#00f2fe'].map((color) => (
-                    <div
-                      key={color}
-                      className={`color-option ${settings.theme === color ? 'selected' : ''}`}
-                      style={{ backgroundColor: color }}
-                      onClick={() => handleSettingChange('theme', color)}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
+                        <motion.div variants={itemVariants}>
+                          <SettingItem>
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                              }}
+                            >
+                              <Box>
+                                <SettingLabel>Auto Save</SettingLabel>
+                                <SettingDescription>
+                                  Automatically save your work as you type
+                                </SettingDescription>
+                              </Box>
+                              <FormControlLabel
+                                control={
+                                  <StyledSwitch
+                                    checked={settings.autoSave}
+                                    onChange={(e) =>
+                                      handleSettingChange(
+                                        "autoSave",
+                                        e.target.checked
+                                      )
+                                    }
+                                  />
+                                }
+                                label=""
+                              />
+                            </Box>
+                          </SettingItem>
+                        </motion.div>
 
-          {activeSection === 'notifications' && (
-            <div className="setting-group">
-              <div className="setting-title">Notification Preferences</div>
-              <div className="setting-item">
-                <div className="setting-info">
-                  <span className="setting-label">Enable Notifications</span>
-                  <span className="setting-description">Receive desktop and browser notifications</span>
-                </div>
-                <label className="toggle">
-                  <input
-                    type="checkbox"
-                    checked={settings.notifications}
-                    onChange={(e) => handleSettingChange('notifications', e.target.checked)}
-                  />
-                  <span className="slider"></span>
-                </label>
-              </div>
-              <div className="setting-item">
-                <div className="setting-info">
-                  <span className="setting-label">Email Updates</span>
-                  <span className="setting-description">Receive important updates via email</span>
-                </div>
-                <label className="toggle">
-                  <input
-                    type="checkbox"
-                    checked={settings.emailUpdates}
-                    onChange={(e) => handleSettingChange('emailUpdates', e.target.checked)}
-                  />
-                  <span className="slider"></span>
-                </label>
-              </div>
-              <div className="setting-item">
-                <div className="setting-info">
-                  <span className="setting-label">Sound Effects</span>
-                  <span className="setting-description">Play sounds for notifications</span>
-                </div>
-                <label className="toggle">
-                  <input
-                    type="checkbox"
-                    checked={settings.soundEffects}
-                    onChange={(e) => handleSettingChange('soundEffects', e.target.checked)}
-                  />
-                  <span className="slider"></span>
-                </label>
-              </div>
-            </div>
-          )}
+                        <motion.div variants={itemVariants}>
+                          <SettingItem>
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                              }}
+                            >
+                              <Box>
+                                <SettingLabel>Language</SettingLabel>
+                                <SettingDescription>
+                                  Choose your preferred language
+                                </SettingDescription>
+                              </Box>
+                              <Select
+                                value={settings.language}
+                                onChange={(e) =>
+                                  handleSettingChange(
+                                    "language",
+                                    e.target.value
+                                  )
+                                }
+                                size="small"
+                                sx={{
+                                  minWidth: 120,
+                                  borderRadius: 2,
+                                  fontFamily: '"Poppins", sans-serif',
+                                }}
+                              >
+                                <MenuItem value="english">English</MenuItem>
+                                <MenuItem value="spanish">Spanish</MenuItem>
+                                <MenuItem value="french">French</MenuItem>
+                                <MenuItem value="german">German</MenuItem>
+                                <MenuItem value="japanese">Japanese</MenuItem>
+                              </Select>
+                            </Box>
+                          </SettingItem>
+                        </motion.div>
 
-          {/* {activeSection === 'accessibility' && (
-                        <div className="setting-group">
-                            <div className="setting-title">Accessibility Features</div>
-                            <div className="setting-item">
-                                <div className="setting-info">
-                                    <span className="setting-label">Reduce Motion</span>
-                                    <span className="setting-description">Minimize animations and transitions</span>
-                                </div>
-                                <label className="toggle">
-                                    <input
-                                        type="checkbox"
-                                        checked={settings.reduceMotion}
-                                        onChange={(e) => handleSettingChange('reduceMotion', e.target.checked)}
+                        <motion.div variants={itemVariants}>
+                          <SettingItem>
+                            <Box>
+                              <SettingLabel sx={{ mb: 2 }}>
+                                Font Size
+                              </SettingLabel>
+                              <SettingDescription sx={{ mb: 2 }}>
+                                Adjust the text size throughout the application
+                              </SettingDescription>
+                              <RadioGroup
+                                row
+                                value={settings.fontSize}
+                                onChange={(e) =>
+                                  handleSettingChange(
+                                    "fontSize",
+                                    e.target.value
+                                  )
+                                }
+                                sx={{ gap: 2 }}
+                              >
+                                {["small", "medium", "large"].map((size) => (
+                                  <Paper
+                                    key={size}
+                                    sx={{
+                                      p: 1.5,
+                                      borderRadius: 2,
+                                      border:
+                                        settings.fontSize === size
+                                          ? "2px solid #3b82f6"
+                                          : "1px solid #e2e8f0",
+                                      backgroundColor:
+                                        settings.fontSize === size
+                                          ? "rgba(59, 130, 246, 0.05)"
+                                          : "white",
+                                      cursor: "pointer",
+                                      minWidth: 100,
+                                    }}
+                                    onClick={() =>
+                                      handleSettingChange("fontSize", size)
+                                    }
+                                  >
+                                    <Box
+                                      sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 1,
+                                      }}
+                                    >
+                                      <Radio
+                                        checked={settings.fontSize === size}
+                                        value={size}
+                                        sx={{ p: 0 }}
+                                      />
+                                      <Typography
+                                        sx={{
+                                          textTransform: "capitalize",
+                                          fontWeight: 500,
+                                        }}
+                                      >
+                                        {size}
+                                      </Typography>
+                                    </Box>
+                                  </Paper>
+                                ))}
+                              </RadioGroup>
+                            </Box>
+                          </SettingItem>
+                        </motion.div>
+                      </motion.div>
+                    )}
+
+                    {activeSection === "appearance" && (
+                      <motion.div
+                        variants={containerVariants}
+                        initial="hidden"
+                        animate="visible"
+                      >
+                        <SectionTitle variant="h5">
+                          <PaletteIcon /> Appearance
+                        </SectionTitle>
+
+                        <motion.div variants={itemVariants}>
+                          <SettingItem>
+                            <Box>
+                              <SettingLabel sx={{ mb: 2 }}>Theme</SettingLabel>
+                              <SettingDescription sx={{ mb: 2 }}>
+                                Choose your preferred theme style
+                              </SettingDescription>
+                              <RadioGroup
+                                row
+                                value={settings.theme}
+                                onChange={(e) =>
+                                  handleSettingChange("theme", e.target.value)
+                                }
+                                sx={{ gap: 2 }}
+                              >
+                                {[
+                                  {
+                                    value: "light",
+                                    label: "Light",
+                                    icon: <BrightnessMediumIcon />,
+                                  },
+                                  {
+                                    value: "dark",
+                                    label: "Dark",
+                                    icon: <DarkModeIcon />,
+                                  },
+                                  {
+                                    value: "auto",
+                                    label: "Auto",
+                                    icon: <SettingsIcon />,
+                                  },
+                                ].map((theme) => (
+                                  <Paper
+                                    key={theme.value}
+                                    sx={{
+                                      p: 2,
+                                      borderRadius: 2,
+                                      border:
+                                        settings.theme === theme.value
+                                          ? "2px solid #3b82f6"
+                                          : "1px solid #e2e8f0",
+                                      backgroundColor:
+                                        settings.theme === theme.value
+                                          ? "rgba(59, 130, 246, 0.05)"
+                                          : "white",
+                                      cursor: "pointer",
+                                      minWidth: 120,
+                                      display: "flex",
+                                      flexDirection: "column",
+                                      alignItems: "center",
+                                      gap: 1,
+                                    }}
+                                    onClick={() =>
+                                      handleSettingChange("theme", theme.value)
+                                    }
+                                  >
+                                    {theme.icon}
+                                    <Typography sx={{ fontWeight: 500 }}>
+                                      {theme.label}
+                                    </Typography>
+                                  </Paper>
+                                ))}
+                              </RadioGroup>
+                            </Box>
+                          </SettingItem>
+                        </motion.div>
+
+                        <motion.div variants={itemVariants}>
+                          <SettingItem>
+                            <Box>
+                              <SettingLabel sx={{ mb: 2 }}>
+                                Accent Color
+                              </SettingLabel>
+                              <SettingDescription sx={{ mb: 2 }}>
+                                Choose your primary color theme
+                              </SettingDescription>
+                              <Box
+                                sx={{
+                                  display: "flex",
+                                  gap: 2,
+                                  flexWrap: "wrap",
+                                }}
+                              >
+                                {[
+                                  "#3b82f6",
+                                  "#8b5cf6",
+                                  "#ef4444",
+                                  "#10b981",
+                                  "#f59e0b",
+                                  "#ec4899",
+                                ].map((color) => (
+                                  <motion.div
+                                    key={color}
+                                    whileHover={{ scale: 1.1 }}
+                                    whileTap={{ scale: 0.95 }}
+                                  >
+                                    <ColorOption
+                                      color={color}
+                                      selected={settings.theme === color}
+                                      onClick={() =>
+                                        handleSettingChange("theme", color)
+                                      }
                                     />
-                                    <span className="slider"></span>
-                                </label>
-                            </div>
-                            <div className="setting-item">
-                                <div className="setting-info">
-                                    <span className="setting-label">High Contrast</span>
-                                    <span className="setting-description">Increase color contrast for better visibility</span>
-                                </div>
-                                <label className="toggle">
-                                    <input
-                                        type="checkbox"
-                                        checked={settings.highContrast}
-                                        onChange={(e) => handleSettingChange('highContrast', e.target.checked)}
-                                    />
-                                    <span className="slider"></span>
-                                </label>
-                            </div>
-                        </div>
-                    )} */}
+                                  </motion.div>
+                                ))}
+                              </Box>
+                            </Box>
+                          </SettingItem>
+                        </motion.div>
+                      </motion.div>
+                    )}
 
-          {/* {activeSection === 'account' && (
-                        <div className="setting-group">
-                            <div className="setting-title">Account Management</div>
-                            <div className="setting-item">
-                                <div className="setting-info">
-                                    <span className="setting-label">Change Password</span>
-                                    <span className="setting-description">Update your account password</span>
-                                </div>
-                                <button className="button" style={{ padding: '10px 20px', fontSize: '14px' }}>
-                                    Change Password
-                                </button>
-                            </div>
-                            <div className="setting-item">
-                                <div className="setting-info">
-                                    <span className="setting-label">Export Data</span>
-                                    <span className="setting-description">Download a copy of your data</span>
-                                </div>
-                                <button className="button" style={{ padding: '10px 20px', fontSize: '14px' }}>
-                                    Export Data
-                                </button>
-                            </div>
-                            <div className="setting-item">
-                                <div className="setting-info">
-                                    <span className="setting-label">Delete Account</span>
-                                    <span className="setting-description">Permanently delete your account and all data</span>
-                                </div>
-                                <button className="button reset-button" style={{ padding: '10px 20px', fontSize: '14px' }}>
-                                    Delete Account
-                                </button>
-                            </div>
-                        </div>
-                    )} */}
+                    {activeSection === "notifications" && (
+                      <motion.div
+                        variants={containerVariants}
+                        initial="hidden"
+                        animate="visible"
+                      >
+                        <SectionTitle variant="h5">
+                          <NotificationsIcon /> Notifications
+                        </SectionTitle>
 
-          {/* <div className="button-group">
-                        <button className="button save-button" onClick={saveSettings}>
-                            💾 Save Settings
-                        </button>
-                        <button className="button reset-button" onClick={resetSettings}>
-                            🔄 Reset to Default
-                        </button>
-                    </div> */}
+                        <motion.div variants={itemVariants}>
+                          <SettingItem>
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                              }}
+                            >
+                              <Box>
+                                <SettingLabel>
+                                  Enable Notifications
+                                </SettingLabel>
+                                <SettingDescription>
+                                  Receive desktop and browser notifications
+                                </SettingDescription>
+                              </Box>
+                              <FormControlLabel
+                                control={
+                                  <StyledSwitch
+                                    checked={settings.notifications}
+                                    onChange={(e) =>
+                                      handleSettingChange(
+                                        "notifications",
+                                        e.target.checked
+                                      )
+                                    }
+                                  />
+                                }
+                                label=""
+                              />
+                            </Box>
+                          </SettingItem>
+                        </motion.div>
 
-          {saveStatus && (
-            <div className={`status-message ${saveStatus.includes('Saving') ? 'status-saving' : 'status-success'}`}>
-              {saveStatus}
-            </div>
-          )}
-        </div>
-      </div>
-    </>
+                        <motion.div variants={itemVariants}>
+                          <SettingItem>
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                              }}
+                            >
+                              <Box>
+                                <SettingLabel>Email Updates</SettingLabel>
+                                <SettingDescription>
+                                  Receive important updates via email
+                                </SettingDescription>
+                              </Box>
+                              <FormControlLabel
+                                control={
+                                  <StyledSwitch
+                                    checked={settings.emailUpdates}
+                                    onChange={(e) =>
+                                      handleSettingChange(
+                                        "emailUpdates",
+                                        e.target.checked
+                                      )
+                                    }
+                                  />
+                                }
+                                label=""
+                              />
+                            </Box>
+                          </SettingItem>
+                        </motion.div>
+
+                        <motion.div variants={itemVariants}>
+                          <SettingItem>
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                              }}
+                            >
+                              <Box>
+                                <SettingLabel>Sound Effects</SettingLabel>
+                                <SettingDescription>
+                                  Play sounds for notifications
+                                </SettingDescription>
+                              </Box>
+                              <FormControlLabel
+                                control={
+                                  <StyledSwitch
+                                    checked={settings.soundEffects}
+                                    onChange={(e) =>
+                                      handleSettingChange(
+                                        "soundEffects",
+                                        e.target.checked
+                                      )
+                                    }
+                                  />
+                                }
+                                label=""
+                              />
+                            </Box>
+                          </SettingItem>
+                        </motion.div>
+                      </motion.div>
+                    )}
+
+                    {/* Action Buttons */}
+                    <motion.div variants={itemVariants}>
+                      <Divider sx={{ my: 4 }} />
+                      <Box
+                        sx={{
+                          display: "flex",
+                          gap: 2,
+                          justifyContent: "flex-end",
+                        }}
+                      >
+                        <motion.div
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                        >
+                          <StyledButton
+                            variant="outlined"
+                            startIcon={<ResetIcon />}
+                            onClick={resetSettings}
+                          >
+                            Reset to Default
+                          </StyledButton>
+                        </motion.div>
+                        <motion.div
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                        >
+                          <StyledButton
+                            variant="contained"
+                            startIcon={<SaveIcon />}
+                            onClick={saveSettings}
+                          >
+                            Save Changes
+                          </StyledButton>
+                        </motion.div>
+                      </Box>
+
+                      {saveStatus && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -10 }}
+                        >
+                          <Chip
+                            label={saveStatus}
+                            color={
+                              saveStatus.includes("successfully")
+                                ? "success"
+                                : "info"
+                            }
+                            sx={{
+                              mt: 2,
+                              fontFamily: '"Poppins", sans-serif',
+                              fontWeight: 500,
+                            }}
+                          />
+                        </motion.div>
+                      )}
+                    </motion.div>
+                  </CardContent>
+                </ContentCard>
+              </motion.div>
+            </AnimatePresence>
+          </Grid>
+        </Grid>
+      </motion.div>
+    </SettingsContainer>
   );
 };
 
